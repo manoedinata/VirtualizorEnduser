@@ -201,3 +201,35 @@ class Api(object):
             }
         else:
             return req
+
+    # Functions: Delete VDF
+    def delVDF(self, vps_id, vdf_ids):
+        """
+        Delete VDFs of a specific VM.
+
+        :param vps_id: VPS ID number
+        :param vdf_ids: VDF ID, or list of VDF IDs
+        """
+        if isinstance(vdf_ids, (list, tuple)):
+            vdf_ids = ",".join(str(i) for i in vdf_ids)
+
+        req = self.__request("POST", paramsDict={
+            "act": "managevdf",
+        }, dataDict={
+            "svs": int(vps_id),
+            "vdf_action": "delvdf",
+            "ids": vdf_ids,
+        })
+
+        if "error" in req.keys():
+            self.error = True
+            self.error_code = list(req["error"].keys())[0]
+            self.error_message = list(req["error"].values())[0]
+
+            return {
+                "error": req["error"],
+                "error_code": self.error_code,
+                "error_message": self.error_message
+            }
+        else:
+            return req
